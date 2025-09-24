@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fireworks Background</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    canvas {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.radius = Math.random() * 2 + 1;
+        this.speed = Math.random() * 4 + 2;
+        this.angle = Math.random() * 2 * Math.PI;
+        this.life = 100;
+        this.opacity = 1;
+      }
+      update() {
+        this.x += Math.cos(this.angle) * this.speed;
+        this.y += Math.sin(this.angle) * this.speed;
+        this.life--;
+        this.opacity = this.life / 100;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${this.color},${this.opacity})`;
+        ctx.fill();
+      }
+    }
+
+    let particles = [];
+
+    function createFirework() {
+      const x = Math.random() * canvas.width;
+      const y = Math.random() * canvas.height / 2; // upper half of screen
+      const colors = [
+        "57,255,20", // neon green
+        "0,255,255", // cyan
+        "255,255,255", // white sparkle
+        "255,0,0", // red
+        "0,255,0", // green
+        "0,0,255", // blue
+        "255,165,0", // orange
+        "75,0,130", // indigo
+        "238,84,144", // pink
+        "255,215,0", // golden
+        "34,139,34", // forest green
+        "135,206,235", // sky blue
+        "255,192,203", // light pink
+        "160,82,45", // brown
+        "0,128,0", // dark green
+        "128,0,0", // dark red
+        "0,0,128", // dark blue
+        "218,165,32", // golden brown
+        "255,105,180", // hot pink
+        "173,255,47" // green yellow
+      ];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 100; i++) {
+        particles.push(new Particle(x, y, color));
+      }
+    }
+
+    function animate() {
+      ctx.fillStyle = "rgba(0,0,0,0.2)"; 
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p, i) => {
+        p.update();
+        p.draw();
+        if (p.life <= 0) particles.splice(i, 1);
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    // Launch fireworks continuously at random intervals
+    function launchFireworkLoop() {
+      createFirework();
+      setTimeout(launchFireworkLoop, Math.random() * 500); // 0–500ms
+    }
+
+    launchFireworkLoop();
+    animate();
+
+    // Handle resizing
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
